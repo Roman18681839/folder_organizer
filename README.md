@@ -1,4 +1,4 @@
-# Folder Organizer (C++)
+# File Organizer (C++)
 
 A small Windows console program that groups the files in one chosen folder by type. It only looks at files directly inside the folder you enter; it does not scan subfolders. It first shows a preview and moves files only if you type `Y`.
 
