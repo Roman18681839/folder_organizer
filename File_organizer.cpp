@@ -90,17 +90,7 @@ int main() {
         std::cerr << "That folder could not be found. Check the path and try again.\n";
         return 1;
     }
-
-   
-   
-   
-   
-   
-   
-   
-   
-   
-   
+    
     const fs::path output_folder = folder / "Organized by type";
     std::vector<MovePlan> plan;
 
