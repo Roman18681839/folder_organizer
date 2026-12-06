@@ -90,6 +90,56 @@ int main() {
         return 1;
     }
 
-    
+    const fs::path output_folder = foldetr / "Organized by type";
+    std::vector<MovePlan> plan;
+
+    try {
+        for (const fs::directory_entry& entry : fs::directory_iterator(folder)) {
+            if (entry.path() == output_folder || !entry.is_regular_file()) {
+                continue;
+            }
+            plan.push_back({entry.path(), category_for(entry.path())});
+        }
+    } catch (const fs::filesystem_error& error) {
+        std::cerr << "Could not read that folder: " << error.what() << '\n';
+        return 1;
+    }
+
+    if (plan.empty()) {
+        std::cout << "There are no files to sort in that folder.\n";
+        return 0;
+    }
+
+    std::cout << "\nPreview: these files will move into \"Organized by type\":\n";
+    for (const MovePlan& item : plan) {
+        std::cout << " " << item.source.filename().string() << " -> "
+                  << item.category << '\n';
+   }
+
+   std::cout << "\nMove these files now? Type Y to continue, anything else to cancel: ";
+    std::string answer;
+    std::getline(std::cin, answer);
+    if (lowercase(answer) != "y") {
+        std::cout << "Cancelled. No files were moved.\n";
+        return 0;
+   }
+
+   try {
+        for (const MovePlan& item : plan) {
+            const fs::path category_folder = output_folder / item.category;
+            fs::create_directories(category_folder);
+            const fs::path destination = unused_destination(category_folder, item.source.filename());
+            fs::rename(item.source, destination);
+            std::cout << "Moved: " << item.source.filename().string()
+                      << " -> " << item.category << '\n';
+        }
+    } catch (const fs::filesystem_error& error) {
+        std::cerr << "A file could not be moved: " << error.what() << '\n';
+        std::cerr << "Files already moved stay in the new folders; the rest were left alone.\n";
+        return 1;
+    }
+
+    std::cout << "\nDone. Open the folder in File Explorer to see the new groups.\n";
+    return 0;
 }
  
