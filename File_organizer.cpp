@@ -64,6 +64,32 @@ fs::path unused_destination(const fs::path& folder, const fs::path& original_nam
         return candidate;
     }
 
+   const fs::path stem = original_name.stem();
+   const fs::path extension = original_name.extension();
+   int copy_number = 2;
+   
+   do {
+       candidate = folder / (stem.string() + " (" + std::to_string(copy_number) + ")" + extension.string());
+       ++copy_number;
+   } while (fs::exists(candidate));
+
+   return candidate;
+}
+
+int main() {
+    std::cout << "Folder Organizer\n"
+              << "This program sorts files in one folder into folders by file type.\n\n"
+              << "Enter the full path of the folder to organize:\n> ";
+
+    std::string folder_text;
+    std::getline(std::cin, folder_text);
+    const fs::path folder = folder_text;
+
+    if (folder_text.empty() || !fs::exists(folder) || !fs::is_directory(folder)) {
+        std::cerr << "That folder could not be found. Check the path and try again.\n";
+        return 1;
+    }
+
     
 }
  
