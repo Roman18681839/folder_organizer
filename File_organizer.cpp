@@ -9,53 +9,54 @@ namespace fs = std::filesystem;
 
 struct MovePlan {
     fs::path source;
-    fs::string category;
+    std::string category;
 };
 
 std::string lowercase(std::string text) {
-    std::transform(text.begin(), text.end(), text.begin(), [](unsigned char character) 
-    { return static_cast<char>(std::tolower(character));
-     });
+    std::transform(text.begin(), text.end(), text.begin(), [](unsigned char character) {
+        return static_cast<char>(std::tolower(character));
+    });
+    return text;
 }
 
 std::string category_for(const fs::path& file) {
-    const std::string extension = lowercase(fille.extension().string());
+    const std::string extension = lowercase(file.extension().string());
 
     if (extension == ".png" || extension == ".jpg" || extension == ".jpeg" ||
-        extension == ".gif" || extension == ".bmp" || extension == "webp" ||
+        extension == ".gif" || extension == ".bmp" || extension == ".webp" ||
         extension == ".svg") {
         return "Images";
-        }
+    }
 
     if (extension == ".pdf" || extension == ".doc" || extension == ".docx" ||
         extension == ".txt" || extension == ".rtf" || extension == ".ppt" ||
         extension == ".pptx" || extension == ".xls" || extension == ".xlsx" ||
-        extension == ".csv" ) {
+        extension == ".csv") {
         return "Documents";
-        }
+    }
 
     if (extension == ".mp4" || extension == ".mov" || extension == ".avi" ||
         extension == ".mkv" || extension == ".webm") {
         return "Videos";
-        }
+    }
 
     if (extension == ".mp3" || extension == ".wav" || extension == ".m4a" ||
         extension == ".flac" || extension == ".ogg") {
         return "Audio";
-        }
+    }
 
     if (extension == ".zip" || extension == ".7z" || extension == ".rar" ||
         extension == ".tar" || extension == ".gz") {
         return "Archives";
-        }
+    }
 
     if (extension == ".cpp" || extension == ".h" || extension == ".hpp" ||
         extension == ".c" || extension == ".py" || extension == ".js" ||
         extension == ".html" || extension == ".css" || extension == ".json") {
         return "Code";
-        }
+    }
 
-        return "Other";
+    return "Other";
 }
 
 fs::path unused_destination(const fs::path& folder, const fs::path& original_name) {
@@ -64,16 +65,16 @@ fs::path unused_destination(const fs::path& folder, const fs::path& original_nam
         return candidate;
     }
 
-   const fs::path stem = original_name.stem();
-   const fs::path extension = original_name.extension();
-   int copy_number = 2;
-   
-   do {
-       candidate = folder / (stem.string() + " (" + std::to_string(copy_number) + ")" + extension.string());
-       ++copy_number;
-   } while (fs::exists(candidate));
+    const fs::path stem = original_name.stem();
+    const fs::path extension = original_name.extension();
+    int copy_number = 2;
 
-   return candidate;
+    do {
+        candidate = folder / (stem.string() + " (" + std::to_string(copy_number) + ")" + extension.string());
+        ++copy_number;
+    } while (fs::exists(candidate));
+
+    return candidate;
 }
 
 int main() {
@@ -90,7 +91,17 @@ int main() {
         return 1;
     }
 
-    const fs::path output_folder = foldetr / "Organized by type";
+   
+   
+   
+   
+   
+   
+   
+   
+   
+   
+    const fs::path output_folder = folder / "Organized by type";
     std::vector<MovePlan> plan;
 
     try {
@@ -112,19 +123,19 @@ int main() {
 
     std::cout << "\nPreview: these files will move into \"Organized by type\":\n";
     for (const MovePlan& item : plan) {
-        std::cout << " " << item.source.filename().string() << " -> "
+        std::cout << "  " << item.source.filename().string() << "  ->  "
                   << item.category << '\n';
-   }
+    }
 
-   std::cout << "\nMove these files now? Type Y to continue, anything else to cancel: ";
+    std::cout << "\nMove these files now? Type Y to continue, anything else to cancel: ";
     std::string answer;
     std::getline(std::cin, answer);
     if (lowercase(answer) != "y") {
         std::cout << "Cancelled. No files were moved.\n";
         return 0;
-   }
+    }
 
-   try {
+    try {
         for (const MovePlan& item : plan) {
             const fs::path category_folder = output_folder / item.category;
             fs::create_directories(category_folder);
@@ -142,4 +153,3 @@ int main() {
     std::cout << "\nDone. Open the folder in File Explorer to see the new groups.\n";
     return 0;
 }
- 
